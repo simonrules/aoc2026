@@ -1,7 +1,7 @@
 import java.io.File
 
 class Day05(input: String) {
-    val buttons = input.trim().split(" ")
+    private val buttons = input.trim().split(" ")
 
     // [A]: When pressed, appends A to the displayed value.
     private fun appendA(value: Int, a: Int): Int = value * 10 + a
@@ -30,8 +30,6 @@ class Day05(input: String) {
     }
     // [bksp]: When pressed, removes the rightmost digit of the displayed value.
     private fun backspace(value: Int): Int = value / 10
-
-    private fun numDigits(value: Int): Int = value.toString().length
 
     private fun pressButton(value: Int, b: String): Int {
         if (b == "[oct]") {
@@ -65,6 +63,20 @@ class Day05(input: String) {
         }
     }
 
+    private fun pressButton4DigitRecurse(value: Int, numbers: MutableSet<Int>) {
+        buttons.forEach { button ->
+            val newValue = pressButton(value, button)
+            if ((newValue < 10000) && (value != newValue)) {
+                // something changed
+                if (!numbers.contains(newValue)) {
+                    numbers.add(newValue)
+                    // recurse if possible
+                    pressButton4DigitRecurse(newValue, numbers)
+                }
+            }
+        }
+    }
+
     fun part1(): Int {
         val numbers = mutableSetOf<Int>()
 
@@ -75,12 +87,17 @@ class Day05(input: String) {
     }
 
     fun part2(): Int {
-        return 0
+        val numbers = mutableSetOf<Int>()
+
+        numbers.add(0)
+        pressButton4DigitRecurse(0, numbers)
+
+        return numbers.sumOf { it }
     }
 }
 
 fun main() {
-    val aoc = Day05(File("day05/test1.txt").readText())
+    val aoc = Day05(File("day05/input.txt").readText())
     println(aoc.part1())
     println(aoc.part2())
 }
